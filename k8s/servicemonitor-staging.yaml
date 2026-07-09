@@ -1,0 +1,22 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: gcast-proxy-staging
+  namespace: gcast-staging
+  labels:
+    app: gcast-proxy-staging
+spec:
+  selector:
+    matchLabels:
+      app: gcast-proxy
+  namespaceSelector:
+    matchNames:
+      - gcast-staging
+  endpoints:
+    - port: gcast-proxy-http
+      path: /metrics
+      interval: 15s
+      metricRelabelings:
+        - targetLabel: environment
+          replacement: staging
+          action: replace

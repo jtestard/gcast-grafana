@@ -1,0 +1,284 @@
+# Two dashboards: one for production, one for staging.
+# Each hardcodes environment="production" or environment="staging" in all queries.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gcast-grafana-dashboards
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  webrtc-production.json: |
+    {
+      "__inputs": [],
+      "__requires": [],
+      "annotations": { "list": [] },
+      "editable": true,
+      "graphTooltip": 1,
+      "id": null,
+      "links": [],
+      "panels": [
+        {
+          "title": "Packet Loss Rate",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+          "targets": [
+            { "expr": "rate(gcast_webrtc_packets_lost_total{environment=\"production\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}[1m])", "legendFormat": "{{device_id}} lost/s" },
+            { "expr": "rate(gcast_webrtc_packets_sent_total{environment=\"production\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}[1m])", "legendFormat": "{{device_id}} sent/s" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "pps" } }
+        },
+        {
+          "title": "Jitter",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+          "targets": [
+            { "expr": "gcast_webrtc_jitter_seconds{environment=\"production\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}", "legendFormat": "{{device_id}}" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "s" } }
+        },
+        {
+          "title": "Round Trip Time",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+          "targets": [
+            { "expr": "gcast_webrtc_rtt_seconds{environment=\"production\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}", "legendFormat": "{{device_id}} RTP RTT" },
+            { "expr": "gcast_webrtc_candidate_pair_rtt_seconds{environment=\"production\", room_code=~\"$room_code\", device_id=~\"$device_id\"}", "legendFormat": "{{device_id}} ICE RTT" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "s" } }
+        },
+        {
+          "title": "Outgoing Bitrate",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+          "targets": [
+            { "expr": "rate(gcast_webrtc_bytes_sent_total{environment=\"production\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}[1m]) * 8", "legendFormat": "{{device_id}} actual" },
+            { "expr": "gcast_webrtc_available_outgoing_bitrate_bps{environment=\"production\", room_code=~\"$room_code\", device_id=~\"$device_id\"}", "legendFormat": "{{device_id}} available" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "bps" } }
+        },
+        {
+          "title": "Frame Rate",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+          "targets": [
+            { "expr": "gcast_webrtc_fps{environment=\"production\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}", "legendFormat": "{{device_id}}" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "fps", "min": 0, "max": 120 } }
+        },
+        {
+          "title": "Resolution",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+          "targets": [
+            { "expr": "gcast_webrtc_frame_width{environment=\"production\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}", "legendFormat": "{{device_id}} width" },
+            { "expr": "gcast_webrtc_frame_height{environment=\"production\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}", "legendFormat": "{{device_id}} height" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "short" } }
+        },
+        {
+          "title": "NACK / PLI / FIR Rate",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+          "targets": [
+            { "expr": "rate(gcast_webrtc_nack_total{environment=\"production\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}[1m])", "legendFormat": "{{device_id}} NACK/s" },
+            { "expr": "rate(gcast_webrtc_pli_total{environment=\"production\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}[1m])", "legendFormat": "{{device_id}} PLI/s" },
+            { "expr": "rate(gcast_webrtc_fir_total{environment=\"production\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}[1m])", "legendFormat": "{{device_id}} FIR/s" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "short" } }
+        },
+        {
+          "title": "Quality Limitation",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+          "targets": [
+            { "expr": "gcast_webrtc_quality_limitation{environment=\"production\", room_code=~\"$room_code\", device_id=~\"$device_id\", reason!=\"none\"} == 1", "legendFormat": "{{device_id}} {{reason}}" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "short" } }
+        },
+        {
+          "title": "Fraction Lost",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 32 },
+          "targets": [
+            { "expr": "gcast_webrtc_fraction_lost{environment=\"production\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}", "legendFormat": "{{device_id}}" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0, "max": 1 } }
+        },
+        {
+          "title": "Available Bandwidth",
+          "type": "stat",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 32 },
+          "targets": [
+            { "expr": "gcast_webrtc_available_outgoing_bitrate_bps{environment=\"production\", room_code=~\"$room_code\", device_id=~\"$device_id\"}", "legendFormat": "{{device_id}}" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "bps" } }
+        }
+      ],
+      "schemaVersion": 39,
+      "tags": ["webrtc", "gcast", "production"],
+      "templating": {
+        "list": [
+          {
+            "name": "room_code",
+            "type": "query",
+            "datasource": { "type": "prometheus" },
+            "query": "label_values(gcast_webrtc_fps{environment=\"production\"}, room_code)",
+            "refresh": 2,
+            "includeAll": true,
+            "allValue": ".*",
+            "current": { "text": "All", "value": "$__all" }
+          },
+          {
+            "name": "device_id",
+            "type": "query",
+            "datasource": { "type": "prometheus" },
+            "query": "label_values(gcast_webrtc_fps{environment=\"production\", room_code=~\"$room_code\"}, device_id)",
+            "refresh": 2,
+            "includeAll": true,
+            "allValue": ".*",
+            "current": { "text": "All", "value": "$__all" }
+          }
+        ]
+      },
+      "time": { "from": "now-1h", "to": "now" },
+      "title": "WebRTC Client Metrics (Production)",
+      "uid": "gcast-webrtc-production"
+    }
+  webrtc-staging.json: |
+    {
+      "__inputs": [],
+      "__requires": [],
+      "annotations": { "list": [] },
+      "editable": true,
+      "graphTooltip": 1,
+      "id": null,
+      "links": [],
+      "panels": [
+        {
+          "title": "Packet Loss Rate",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+          "targets": [
+            { "expr": "rate(gcast_webrtc_packets_lost_total{environment=\"staging\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}[1m])", "legendFormat": "{{device_id}} lost/s" },
+            { "expr": "rate(gcast_webrtc_packets_sent_total{environment=\"staging\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}[1m])", "legendFormat": "{{device_id}} sent/s" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "pps" } }
+        },
+        {
+          "title": "Jitter",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+          "targets": [
+            { "expr": "gcast_webrtc_jitter_seconds{environment=\"staging\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}", "legendFormat": "{{device_id}}" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "s" } }
+        },
+        {
+          "title": "Round Trip Time",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+          "targets": [
+            { "expr": "gcast_webrtc_rtt_seconds{environment=\"staging\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}", "legendFormat": "{{device_id}} RTP RTT" },
+            { "expr": "gcast_webrtc_candidate_pair_rtt_seconds{environment=\"staging\", room_code=~\"$room_code\", device_id=~\"$device_id\"}", "legendFormat": "{{device_id}} ICE RTT" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "s" } }
+        },
+        {
+          "title": "Outgoing Bitrate",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+          "targets": [
+            { "expr": "rate(gcast_webrtc_bytes_sent_total{environment=\"staging\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}[1m]) * 8", "legendFormat": "{{device_id}} actual" },
+            { "expr": "gcast_webrtc_available_outgoing_bitrate_bps{environment=\"staging\", room_code=~\"$room_code\", device_id=~\"$device_id\"}", "legendFormat": "{{device_id}} available" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "bps" } }
+        },
+        {
+          "title": "Frame Rate",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+          "targets": [
+            { "expr": "gcast_webrtc_fps{environment=\"staging\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}", "legendFormat": "{{device_id}}" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "fps", "min": 0, "max": 120 } }
+        },
+        {
+          "title": "Resolution",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+          "targets": [
+            { "expr": "gcast_webrtc_frame_width{environment=\"staging\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}", "legendFormat": "{{device_id}} width" },
+            { "expr": "gcast_webrtc_frame_height{environment=\"staging\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}", "legendFormat": "{{device_id}} height" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "short" } }
+        },
+        {
+          "title": "NACK / PLI / FIR Rate",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+          "targets": [
+            { "expr": "rate(gcast_webrtc_nack_total{environment=\"staging\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}[1m])", "legendFormat": "{{device_id}} NACK/s" },
+            { "expr": "rate(gcast_webrtc_pli_total{environment=\"staging\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}[1m])", "legendFormat": "{{device_id}} PLI/s" },
+            { "expr": "rate(gcast_webrtc_fir_total{environment=\"staging\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}[1m])", "legendFormat": "{{device_id}} FIR/s" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "short" } }
+        },
+        {
+          "title": "Quality Limitation",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+          "targets": [
+            { "expr": "gcast_webrtc_quality_limitation{environment=\"staging\", room_code=~\"$room_code\", device_id=~\"$device_id\", reason!=\"none\"} == 1", "legendFormat": "{{device_id}} {{reason}}" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "short" } }
+        },
+        {
+          "title": "Fraction Lost",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 32 },
+          "targets": [
+            { "expr": "gcast_webrtc_fraction_lost{environment=\"staging\", room_code=~\"$room_code\", device_id=~\"$device_id\", track_type=\"video\"}", "legendFormat": "{{device_id}}" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0, "max": 1 } }
+        },
+        {
+          "title": "Available Bandwidth",
+          "type": "stat",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 32 },
+          "targets": [
+            { "expr": "gcast_webrtc_available_outgoing_bitrate_bps{environment=\"staging\", room_code=~\"$room_code\", device_id=~\"$device_id\"}", "legendFormat": "{{device_id}}" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "bps" } }
+        }
+      ],
+      "schemaVersion": 39,
+      "tags": ["webrtc", "gcast", "staging"],
+      "templating": {
+        "list": [
+          {
+            "name": "room_code",
+            "type": "query",
+            "datasource": { "type": "prometheus" },
+            "query": "label_values(gcast_webrtc_fps{environment=\"staging\"}, room_code)",
+            "refresh": 2,
+            "includeAll": true,
+            "allValue": ".*",
+            "current": { "text": "All", "value": "$__all" }
+          },
+          {
+            "name": "device_id",
+            "type": "query",
+            "datasource": { "type": "prometheus" },
+            "query": "label_values(gcast_webrtc_fps{environment=\"staging\", room_code=~\"$room_code\"}, device_id)",
+            "refresh": 2,
+            "includeAll": true,
+            "allValue": ".*",
+            "current": { "text": "All", "value": "$__all" }
+          }
+        ]
+      },
+      "time": { "from": "now-1h", "to": "now" },
+      "title": "WebRTC Client Metrics (Staging)",
+      "uid": "gcast-webrtc-staging"
+    }

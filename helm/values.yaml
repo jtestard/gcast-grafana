@@ -1,0 +1,70 @@
+# kube-prometheus-stack Helm values for GCast
+# Install: helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
+#   --namespace monitoring --create-namespace -f helm/values.yaml
+
+prometheus:
+  prometheusSpec:
+    # Allow ServiceMonitors from all namespaces
+    serviceMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorNamespaceSelector: {}
+    nodeSelector:
+      gcast-role: worker-1
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: local-path
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+
+grafana:
+  enabled: true
+  # Admin credentials loaded from existing K8s secret (created by gcast-proxy/scripts/create-secret.sh)
+  admin:
+    existingSecret: grafana-credentials
+    userKey: admin-user
+    passwordKey: admin-password
+  nodeSelector:
+    gcast-role: worker-1
+  ingress:
+    enabled: true
+    annotations:
+      kubernetes.io/ingress.class: contour
+      cert-manager.io/cluster-issuer: letsencrypt-prod
+      cert-manager.io/acme-challenge-type: http01
+    hosts:
+      - grafana.api.gcast.app
+    tls:
+      - secretName: grafana-tls-cert
+        hosts:
+          - grafana.api.gcast.app
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+        - name: gcast
+          orgId: 1
+          folder: GCast
+          type: file
+          disableDeletion: false
+          editable: true
+          options:
+            path: /var/lib/grafana/dashboards/gcast
+  dashboardsConfigMaps:
+    gcast: gcast-grafana-dashboards
+  persistence:
+    enabled: true
+    type: pvc
+    size: 5Gi
+    storageClassName: local-path
+
+# Disable components we don't need yet
+alertmanager:
+  enabled: false
+
+nodeExporter:
+  enabled: true
+
+kubeStateMetrics:
+  enabled: true
